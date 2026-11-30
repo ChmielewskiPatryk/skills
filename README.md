@@ -19,6 +19,7 @@ To repozytorium to **marketplace pluginów Claude Code**. Każdy plugin to paczk
 10. [Włączanie pluginów dla konkretnego projektu](#10-włączanie-pluginów-dla-konkretnego-projektu)
 11. [Rozwiązywanie problemów](#11-rozwiązywanie-problemów)
 12. [Ściągawka komend](#12-ściągawka-komend)
+13. [Status bar i klepsydra w tytule okna (bez pluginu)](#13-status-bar-i-klepsydra-w-tytule-okna-bez-pluginu)
 
 ---
 
@@ -28,6 +29,9 @@ To repozytorium to **marketplace pluginów Claude Code**. Każdy plugin to paczk
 skills/
 ├── .claude-plugin/
 │   └── marketplace.json          # katalog: lista pluginów w tym repo
+├── install/                      # instalatory jednym poleceniem (sekcja 13)
+│   ├── statusline.sh
+│   └── title-hook.sh
 └── plugins/
     ├── claude-setup/             # plugin = grupa skilli
     │   ├── .claude-plugin/
@@ -480,3 +484,29 @@ Dokumentacja:
 - Instalacja pluginów: https://code.claude.com/docs/en/discover-plugins
 - Pluginy (referencja): https://code.claude.com/docs/en/plugins-reference
 - Skille: https://code.claude.com/docs/en/skills
+
+---
+
+## 13. Status bar i klepsydra w tytule okna (bez pluginu)
+
+Dwa dodatki do `~/.claude`, każdy instalowany jednym poleceniem. Wymagają `jq` i `curl`. Działają od następnego uruchomienia Claude Code.
+
+| Dodatek | Co robi | Pliki |
+| --- | --- | --- |
+| Status bar | Dwie linie na dole: model, % kontekstu, koszt sesji, pasek limitu 5h, katalog, worktree, branch z liczbą staged/modified | `~/.claude/statusline-command.sh` + `statusLine` w `settings.json` |
+| Klepsydra | Tytuł okna terminala `⏳ <tytuł sesji>`, dopóki działa komenda Bash (tylko Linux/WSL) | `~/.claude/title-hook.sh` + hooki `PreToolUse` / `PostToolUse` / `PostToolUseFailure` w `settings.json` |
+
+```bash
+# status bar
+curl -fsSL https://raw.githubusercontent.com/ChmielewskiPatryk/skills/main/install/statusline.sh | sh
+
+# klepsydra w tytule okna
+curl -fsSL https://raw.githubusercontent.com/ChmielewskiPatryk/skills/main/install/title-hook.sh | sh
+```
+
+Ze sklonowanego repo: `sh install/statusline.sh` albo `sh install/title-hook.sh` (biorą skrypty z repo, nie z sieci).
+
+- Inne klucze i hooki w `settings.json` zostają; przed zmianą powstaje kopia `settings.json.bak-statusline` / `settings.json.bak-title`.
+- Istniejący, inny `statusline-command.sh` / `title-hook.sh` jest zapisywany jako `.bak`.
+- Ponowne uruchomienie nie dubluje hooków — tak się aktualizuje do nowej wersji.
+- Test z innej gałęzi: `B=https://raw.githubusercontent.com/ChmielewskiPatryk/skills/<gałąź>; curl -fsSL $B/install/statusline.sh | SKILLS_BASE=$B sh`.
