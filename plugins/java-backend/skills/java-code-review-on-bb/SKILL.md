@@ -21,7 +21,7 @@ Nie tworzysz żadnego pliku z wynikiem (bez `CODE_REVIEW/…`, bez HTML, bez Mar
 
 ### 1. Przegląd: osie 0–6 z `java-code-review`
 
-Przeczytaj `${CLAUDE_SKILL_DIR}/../java-code-review/SKILL.md` i wykonaj jego kroki 1–6 bez zmian: siedem osi, weryfikacja biznesowa (Jira + Confluence + komentarze korygujące), testy mutacyjne (po każdej mutacji przywróć plik i sprawdź `git status`, czy drzewo robocze jest czyste), wagi uwag, „Structural Remedies”. **Pomiń jego krok 7 i sekcję „Output”**: zamiast nich jest krok 3 poniżej.
+Przeczytaj `${CLAUDE_SKILL_DIR}/../java-code-review/SKILL.md` i wykonaj jego kroki 1–6 bez zmian: siedem osi, weryfikacja biznesowa (Jira + Confluence + komentarze korygujące), testy mutacyjne (PIT według `${CLAUDE_SKILL_DIR}/../java-code-review/references/pitest.md`, przeżyta mutacja na zmienionej linii to komentarz; po każdej ręcznej mutacji przywróć plik i sprawdź `git status`, czy drzewo robocze jest czyste), wagi uwag, „Structural Remedies”. **Pomiń jego krok 7 i sekcję „Output”**: zamiast nich jest krok 3 poniżej.
 
 Metadane pull requesta (tytuł, opis, gałęzie, dotychczasowe komentarze) weź z MCP: `mcp__mcp-bitbucket__bitbucket_get_pull_request_details`, `…_get_pull_request_diff`, `…_get_pull_request_reviews`. Jeśli te narzędzia są odroczone, najpierw załaduj ich schematy przez ToolSearch.
 

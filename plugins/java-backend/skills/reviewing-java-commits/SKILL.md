@@ -1,6 +1,6 @@
 ---
 name: reviewing-java-commits
-description: "Use when asked to review a Java pull request from Bitbucket against the system-analysis document in Confluence — a full code review of the pull request covering correctness, security and authorization, performance, maintainability, compliance with this project's own coding standards (package-by-feature, jOOQ for reads, JPA/Hibernate for writes, MapStruct mapping, no needless interfaces, Liquibase changeset conventions) and compliance with the linked analysis, including whether every row of the implementation plan's requirements-to-tests matrix has a test that actually verifies the rule. Takes two links (Bitbucket pull request, Confluence analysis). When a previous report for the branch exists and the branch has new commits, runs incrementally: reviews only the new commits and verifies whether earlier findings were fixed. Static analysis only, read-only; produces a Polish-language Markdown report with class and line references, not inline pull-request comments."
+description: "Use when asked to review a Java pull request from Bitbucket against the system-analysis document in Confluence — a full code review of the pull request covering correctness, security and authorization, performance, maintainability, compliance with this project's own coding standards (package-by-feature, jOOQ for reads, JPA/Hibernate for writes, MapStruct mapping, no needless interfaces, Liquibase changeset conventions) and compliance with the linked analysis, including whether every row of the implementation plan's requirements-to-tests matrix has a test that actually verifies the rule. Takes two links (Bitbucket pull request, Confluence analysis). When a previous report for the branch exists and the branch has new commits, runs incrementally: reviews only the new commits and verifies whether earlier findings were fixed. Static analysis plus PIT mutation testing of the changed classes in a temporary worktree, never changes code; produces a Polish-language Markdown report with class and line references, not inline pull-request comments."
 disable-model-invocation: false
 ---
 
@@ -14,7 +14,7 @@ Full static code review of ONE pull request from Bitbucket, against three things
 2. general code quality — correctness, security, performance, resource and thread safety, error handling, readability — checklist B,
 3. the system-analysis document in Confluence, treated as the source of truth about what the change was supposed to do — checklist C.
 
-This is not a compliance checklist alone; treat it like a real senior-engineer review of the pull request. Output is a single human-readable Markdown file, written in Polish, listing findings with the exact class and line number. No dynamic analysis — do not run the build, tests, or the application.
+This is not a compliance checklist alone; treat it like a real senior-engineer review of the pull request. Output is a single human-readable Markdown file, written in Polish, listing findings with the exact class and line number. No dynamic analysis except one: PIT mutation testing of the changed classes (step 10). Do not run the application or the full build.
 
 ## When to Use
 
@@ -76,8 +76,9 @@ Metadane pull requesta (gałąź docelowa, tytuł, opis, komentarze) weź z Bitb
 7. **Czytaj pełną treść plików** z gałęzi źródłowej, nie tylko fragment diffa — kontrole package-by-feature i enkapsulacji, większość kontroli poprawności oraz cała checklista C wymagają zobaczenia całej klasy i jej sąsiadów w pakiecie. Użyj `git -C <repo> show <gałąź-źródłowa>:<ścieżka>` dla zmienionego pliku oraz `git -C <repo> show <gałąź-źródłowa>:<katalog>` (albo listingu drzewa), żeby zobaczyć, jakie inne klasy już istnieją w tym samym pakiecie.
 8. **Policz prawdziwe numery linii** z treści pliku z kroku 7. Numery linii w nagłówkach hunków diffa są względne i łatwo je podać błędnie — numeruj zawsze od początku pełnego pliku, nie od łatki.
 9. **Zastosuj trzy checklisty** — standardy projektu (A), ogólna jakość kodu (B) i zgodność z analizą (C) — do każdej zmienionej lub dodanej klasy Java w pull requeście oraz do każdego innego pliku uznanego za istotny w kroku 6. Czytaj zmiany jak recenzent, nie jak linter: pytaj "czy to zaakceptuję?", "co może pójść nie tak na produkcji?" oraz "czy to realizuje to, co opisuje analiza?", a nie tylko "czy zgadza się z sześcioma nazwanymi regułami?".
-10. **Napisz raport** według szablonu poniżej, po polsku, do pliku Markdown (patrz Output).
-11. **Zgłoś się do użytkownika** w czacie: ścieżka pliku, liczba uwag, jednozdaniowe streszczenie najpoważniejszego problemu (jeśli jest) oraz informacja, czy zgodność z analizą i pokrycie macierzy testami zostały sprawdzone. W trybie przyrostowym dodaj liczbę poprzednich uwag naprawionych, nienaprawionych i naprawionych częściowo.
+10. **Testy mutacyjne.** Jeżeli repozytorium ma plugin PIT, postaw tymczasowy worktree na końcu gałęzi źródłowej (`git -C <repo> worktree add --detach <katalog-tymczasowy> origin/<gałąź-źródłowa>`), uruchom w nim PIT według `${CLAUDE_SKILL_DIR}/../java-code-review/references/pitest.md` dla klas zmienionych w zakresie z kroku 3 (w trybie przyrostowym: z punktu 2), a potem usuń worktree (`git -C <repo> worktree remove --force <katalog-tymczasowy>`). Przeżyta mutacja na zmienionej linii to uwaga w sekcji „Uwagi” (checklista B, poprawność testów), a gdy linia realizuje wymaganie z analizy, także w ocenie pozycji 18. Ręcznych mutacji dla `NO_COVERAGE` ten skill nie robi: wypisz te linie w raporcie. Bez pluginu PIT pomiń ten krok i napisz to w raporcie.
+11. **Napisz raport** według szablonu poniżej, po polsku, do pliku Markdown (patrz Output).
+12. **Zgłoś się do użytkownika** w czacie: ścieżka pliku, liczba uwag, liczba przeżytych mutacji, jednozdaniowe streszczenie najpoważniejszego problemu (jeśli jest) oraz informacja, czy zgodność z analizą i pokrycie macierzy testami zostały sprawdzone. W trybie przyrostowym dodaj liczbę poprzednich uwag naprawionych, nienaprawionych i naprawionych częściowo.
 
 ### Tryb przyrostowy
 
@@ -241,6 +242,10 @@ Wiersze dotyczące innych repozytoriów: <lista identyfikatorów albo "brak">.
 
 Każdy wiersz o statusie "brak" albo "test nie weryfikuje reguły" ma też odpowiadającą mu niezgodność w sekcji "Zgodność z analizą" (kategoria "Pokrycie macierzy testami"), z plikiem i linią miejsca, w którym test powinien się znaleźć.
 
+## Testy mutacyjne
+
+<komenda PIT; dla zmienionych linii: wygenerowane / wykryte / przeżyły / bez pokrycia; lista przeżytych mutacji jako `plik:linia` + opis mutacji + numer odpowiadającej uwagi; linie bez pokrycia realizujące wymagania z analizy. Albo jedno zdanie: "Nie uruchomiono — repozytorium nie ma pluginu PIT" / "PIT nie zadziałał: <przyczyna>">
+
 ## Inne istotne obserwacje
 
 <tylko jeśli w przeglądanym kodzie widać coś wyraźnie błędnego spoza osiemnastu pozycji powyżej — na przykład kod, który się nie skompiluje, brakującą adnotację wymaganą przez JPA, albo oczywisty błąd logiczny nieujęty gdzie indziej. Opisz to tym samym sposobem: plik, klasa, linia, co jest nie tak, dlaczego to problem. Pomiń tę sekcję całkowicie, jeśli nic takiego nie zauważono — nie szukaj na siłę dodatkowych uwag.>
@@ -252,6 +257,7 @@ Każdy wiersz o statusie "brak" albo "test nie weryfikuje reguły" ma też odpow
 - Standardy i kategorie naruszone w tym pull requeście: <lista>
 - Zgodność z analizą: <jedno z: "zgodny — nie znaleziono niezgodności"; "niezgodny — <N> niezgodności, najpoważniejsza: <jedno zdanie>"; "nie sprawdzono — do przeglądu nie podano linku do analizy systemowej">
 - Pokrycie macierzy testami: <"<pokryte>/<wszystkie> wierszy pokrytych, <N> braków, <N> testów niesprawdzających reguły" albo "nie sprawdzono — brak planu implementacji">
+- Testy mutacyjne: <"<wykryte>/<wygenerowane> mutacji na zmienionych liniach wykrytych, <N> przeżyło, <N> bez pokrycia" albo "nie uruchomiono — <przyczyna>">
 - Poprzednie uwagi: <tylko gdy istniał poprzedni raport: "<N> naprawionych, <N> nienaprawionych, <N> naprawionych częściowo">
 - Zalecenie dodatkowego przeglądu bezpieczeństwa: <tylko gdy pull request zmienia endpointy, uprawnienia albo konfigurację bezpieczeństwa: "zalecane uruchomienie `/security-review` na tej gałęzi">
 ```
