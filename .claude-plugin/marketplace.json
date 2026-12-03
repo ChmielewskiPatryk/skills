@@ -14,6 +14,11 @@
       "name": "java-backend",
       "source": "./plugins/java-backend",
       "description": "Skille do pracy nad backendem Java (analiza wykonalności stron Confluence, wyjaśnianie analizy systemowej jako plik HTML, planowanie zadań z Jiry z macierzą wymagań i testów, implementacja według planu, code review pull requestów (także jako pending komentarze na Bitbucket), lokalny smoke test, retrospektywa zadania)"
+    },
+    {
+      "name": "plan-editor",
+      "source": "./plugins/plan-editor",
+      "description": "Interaktywny edytor planu implementacji (Markdown) w przeglądarce: zaznacz tekst → Edytuj → Claude poprawia plik albo dopytuje"
     }
   ]
 }

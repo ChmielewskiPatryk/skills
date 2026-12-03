@@ -1,0 +1,7 @@
+{
+  "name": "plan-editor",
+  "description": "Interaktywny edytor planu implementacji (Markdown) w przeglądarce: zaznacz tekst → Edytuj → Claude poprawia plik albo dopytuje",
+  "author": {
+    "name": "Patryk Chmielewski"
+  }
+}
