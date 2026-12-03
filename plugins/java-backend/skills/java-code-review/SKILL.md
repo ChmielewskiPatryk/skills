@@ -226,7 +226,7 @@ Tests reveal intent and coverage:
 - Does every business requirement from Step 2 have a test that verifies the rule?
 ```
 
-Answer the last-but-one question by experiment, not by reading. Invert one condition the change adds (drop a negation, swap `&&` for `||`), run the suite, then restore the file from a copy. A mutation that stays green is a finding: name the test case that is missing. Prefer mutating conditions that implement business rules from Step 2.
+Answer the last-but-one question by experiment, not by reading. If the repository has the PIT plugin, run mutation testing on the changed classes as described in `${CLAUDE_SKILL_DIR}/references/pitest.md`. Otherwise, or for business-rule lines PIT reports as `NO_COVERAGE`, mutate by hand: invert one condition the change adds (drop a negation, swap `&&` for `||`), run the suite, then restore the file from a copy. A mutation that stays green is a finding: name the test case that is missing. Prefer mutating conditions that implement business rules from Step 2.
 
 ### Step 4: Review the Implementation
 
@@ -288,7 +288,7 @@ Zapisz raport HTML według sekcji „Output”. Checklista z „The Review Check
 3. **Zgodność biznesowa** — tabela wymagań z kroku 2 (ID, wymaganie, źródło, status, `plik:linia`, test), zachowanie spoza wymagań, poza zakresem przeglądu.
 4. **Uwagi** — każda w osobnej karcie: waga, tytuł, `plik:linia`, oś, powiązane wymaganie, opis problemu, propozycja zmiany. Kolejność według wagi.
 5. **Standardy projektu** — wynik dla każdego z sześciu standardów (OK / Naruszenie / Nie dotyczy).
-6. **Testy i weryfikacja** — co sprawdzają testy, wyniki testów mutacyjnych, co uruchomiono.
+6. **Testy i weryfikacja** — co sprawdzają testy, wyniki testów mutacyjnych (PIT: komenda i liczby dla zmienionych linii, przeżyte mutacje; ręczne: który warunek odwrócono), co uruchomiono.
 7. **Pytania do analityka**.
 8. **Checklista** — z „The Review Checklist”, z zaznaczonymi spełnionymi punktami.
 
