@@ -45,34 +45,41 @@ skills/
     │       └── session-dashboard/
     │           ├── SKILL.md
     │           └── build.py      # generator strony artefaktu
-    └── java-backend/
+    ├── java-backend/
+    │   ├── .claude-plugin/
+    │   │   └── plugin.json
+    │   └── skills/
+    │       ├── analyzing-confluence-feasibility/
+    │       │   └── SKILL.md
+    │       ├── java-code-review/
+    │       │   ├── SKILL.md
+    │       │   └── assets/
+    │       │       └── template.html
+    │       ├── java-code-review-on-bb/
+    │       │   └── SKILL.md
+    │       ├── auto-cr/
+    │       │   └── SKILL.md
+    │       ├── explaining-confluence-analysis/
+    │       │   ├── SKILL.md
+    │       │   └── assets/
+    │       │       └── template.html
+    │       ├── planning-jira-implementation/
+    │       │   └── SKILL.md
+    │       ├── implementing-jira-task/
+    │       │   └── SKILL.md
+    │       ├── reviewing-java-commits/
+    │       │   └── SKILL.md
+    │       ├── smoke-testing-locally/
+    │       │   └── SKILL.md
+    │       └── running-task-retro/
+    │           └── SKILL.md
+    └── plan-editor/
         ├── .claude-plugin/
         │   └── plugin.json
         └── skills/
-            ├── analyzing-confluence-feasibility/
-            │   └── SKILL.md
-            ├── java-code-review/
-            │   ├── SKILL.md
-            │   └── assets/
-            │       └── template.html
-            ├── java-code-review-on-bb/
-            │   └── SKILL.md
-            ├── auto-cr/
-            │   └── SKILL.md
-            ├── explaining-confluence-analysis/
-            │   ├── SKILL.md
-            │   └── assets/
-            │       └── template.html
-            ├── planning-jira-implementation/
-            │   └── SKILL.md
-            ├── implementing-jira-task/
-            │   └── SKILL.md
-            ├── reviewing-java-commits/
-            │   └── SKILL.md
-            ├── smoke-testing-locally/
-            │   └── SKILL.md
-            └── running-task-retro/
-                └── SKILL.md
+            └── edit-plan/
+                ├── SKILL.md
+                └── plan-editor.py  # lokalny serwer strony edytora
 ```
 
 Pojęcia:
@@ -100,6 +107,7 @@ Aktualne pluginy:
 | | `/java-backend:explaining-confluence-analysis` | Zamienia stronę analizy systemowej z Confluence (paczka `<OPERACJA> <wersja>`) w jeden samodzielny plik HTML, który prostymi słowami tłumaczy programiście backendu, co jest do zrobienia: problem, przebieg krok po kroku, reguły REG w tabelach, zapisy do bazy, przypadki brzegowe, checklista zakresu, scenariusze testowe i pytania otwarte → `<OPERACJA>_<wersja>_wyjasnienie.html` w katalogu z repozytoriami. To streszczenie, nie kopia strony ani plan implementacji. Szablon wyglądu w `assets/template.html`. |
 | | `/java-backend:smoke-testing-locally` | Lokalny smoke test zadania: ustala, które projekty zmodyfikowano w zadaniu, publikuje zmienione biblioteki do Maven Local, stawia bazę w Dockerze od zera (po potwierdzeniu), uruchamia usługi przez Gradle, sam wyznacza nowe i zmienione endpointy i wywołuje je `curl`-em (ścieżka szczęśliwa i przypadki negatywne z analizy) → `SMOKE_TEST/<KLUCZ>.md` oraz skrypt żądań do ponownego uruchomienia. Konfigurację środowiska zapamiętuje w `SMOKE_TEST/srodowisko.md`. Tylko ręczne wywołanie. |
 | | `/java-backend:running-task-retro` | Retrospektywa zadania: porównuje plan z finalnym kodem, raportami review, pytaniami i smoke testem → `RETRO/<KLUCZ>.md` oraz propozycje zmian w skillach jako łatka `RETRO/<KLUCZ>-skille.patch` do nałożenia w tym repo. Niczego nie zmienia sam. Tylko ręczne wywołanie. |
+| `plan-editor` | `/plan-editor:edit-plan` | Otwiera plan implementacji (albo dowolny plik `.md`) jako lokalną stronę `http://127.0.0.1:8765` w stylu konsoli Claude Code (tryb ciemny/jasny). Zaznaczasz tekst → prawy przycisk → **Edytuj** → w okienku piszesz uwagę; Claude Code w trybie headless (`claude -p`) poprawia plik albo dopytuje (`PYTANIE:`), a rozmowy zostają w panelu bocznym, żeby do nich wracać. Plik zostaje na dysku. Argumenty: `[ścieżka] [port]`. Bez Claude: `python3 plugins/plan-editor/skills/edit-plan/plan-editor.py <plik.md>`. Wymaga `python3` i `claude` w PATH. |
 
 ---
 
